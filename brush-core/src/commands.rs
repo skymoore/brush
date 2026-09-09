@@ -739,7 +739,13 @@ pub(crate) fn execute_external_command(
     );
 
     match context.shell.process_launcher().spawn(request) {
-        Ok(child) => Ok(ExecutionSpawnResult::StartedProcess(child)),
+        Ok(child) => {
+            if let (Some(pid), Some(on_spawn)) = (child.pid(), &context.params.on_spawn) {
+                on_spawn(pid, child.pgid());
+            }
+
+            Ok(ExecutionSpawnResult::StartedProcess(child))
+        }
         Err(spawn_err) => {
             if context.shell.options().interactive {
                 sys::terminal::move_self_to_foreground()?;
