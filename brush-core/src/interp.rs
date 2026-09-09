@@ -27,6 +27,10 @@ struct PipelineExecutionContext<'a, SE: extensions::ShellExtensions> {
     process_group_id: Option<i32>,
 }
 
+/// Callback invoked right after an external process is spawned; receives the
+/// child's pid and, when known, the process group id it was placed in.
+pub type OnSpawnCallback = std::sync::Arc<dyn Fn(i32, Option<i32>) + Send + Sync>;
+
 /// Parameters for execution.
 #[derive(Clone, Default)]
 pub struct ExecutionParameters {
@@ -37,6 +41,10 @@ pub struct ExecutionParameters {
     /// Whether `errexit` (exit on error) behavior should be
     /// suppressed in this execution context. Defaults to `false`.
     pub suppress_errexit: bool,
+    /// Optional hook invoked with `(pid, pgid)` each time an external
+    /// process is spawned in this execution context. Lets embedders track
+    /// (and e.g. kill) process groups the shell creates.
+    pub on_spawn: Option<OnSpawnCallback>,
 }
 
 impl ExecutionParameters {

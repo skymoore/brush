@@ -644,6 +644,10 @@ pub(crate) fn execute_external_command(
                 tracing::warn!("could not retrieve pid for child process");
             }
 
+            if let (Some(pid), Some(on_spawn)) = (pid, &context.params.on_spawn) {
+                on_spawn(pid, actual_pgid);
+            }
+
             Ok(ExecutionSpawnResult::StartedProcess(
                 processes::ChildProcess::new(child, pid, actual_pgid),
             ))
